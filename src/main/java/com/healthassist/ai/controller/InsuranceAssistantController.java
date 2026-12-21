@@ -6,16 +6,22 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import com.healthassist.ai.dto.StructuredAssistantResponse;
+import com.healthassist.ai.dto.RagAssistantResponse;
+import com.healthassist.ai.service.RagAssistantService;
 
 @RestController
 @RequestMapping("/api/v1/assistant")
 public class InsuranceAssistantController {
 
     private final InsuranceAssistantService assistantService;
+    private final RagAssistantService ragAssistantService;
 
     public InsuranceAssistantController(
-            InsuranceAssistantService assistantService) {
+            InsuranceAssistantService assistantService,
+            RagAssistantService ragAssistantService) {
+
         this.assistantService = assistantService;
+        this.ragAssistantService = ragAssistantService;
     }
 
     @PostMapping("/ask")
@@ -65,6 +71,20 @@ public class InsuranceAssistantController {
         return response;
     }
 
+    @PostMapping("/ask-rag")
+    public RagAssistantResponse askRag(
+            @RequestBody AssistantRequest request) {
+
+        if (request.question() == null
+                || request.question().isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Question cannot be empty");
+        }
+
+        return ragAssistantService.askQuestion(
+                request.question());
+    }
 
     public record AssistantRequest(String question) {}
 
