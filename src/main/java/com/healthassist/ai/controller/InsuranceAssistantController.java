@@ -5,6 +5,7 @@ import com.healthassist.ai.service.InsuranceAssistantService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import com.healthassist.ai.dto.StructuredAssistantResponse;
 
 @RestController
 @RequestMapping("/api/v1/assistant")
@@ -33,6 +34,37 @@ public class InsuranceAssistantController {
 
         return new AssistantResponse(answer);
     }
+
+
+    @PostMapping("/ask-structured")
+    public StructuredAssistantResponse askStructured(
+            @RequestBody AssistantRequest request) {
+
+        if (request.question() == null
+                || request.question().isBlank()) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Question cannot be empty");
+        }
+
+        StructuredAssistantResponse response =
+                assistantService.askStructuredQuestion(
+                        request.question());
+
+        if (response == null
+                || response.status() == null
+                || response.answer() == null
+                || response.answer().isBlank()) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_GATEWAY,
+                    "Invalid AI response");
+        }
+
+        return response;
+    }
+
 
     public record AssistantRequest(String question) {}
 
