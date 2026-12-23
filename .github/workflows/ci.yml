@@ -41,3 +41,83 @@ jobs:
           bash ./mvnw -B -ntp
           "-Dtest=BenefitCalculationServiceTest,AgentWorkflowServiceTest,PolicyTermsServiceTest,PolicyCalculationWorkflowServiceTest"
           clean package
+      - name: Generate regression test summary
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import glob
+          import os
+          import pathlib
+          import xml.etree.ElementTree as ET
+
+          totals = {
+              "tests": 0,
+              "failures": 0,
+              "errors": 0,
+              "skipped": 0
+          }
+
+          for file in glob.glob(
+              "target/surefire-reports/TEST-*.xml"
+          ):
+              root = ET.parse(file).getroot()
+              for key in totals:
+                  totals[key] += int(root.get(key, 0))
+
+          passed = (
+              totals["tests"]
+              - totals["failures"]
+              - totals["errors"]
+              - totals["skipped"]
+          )
+
+          quality_gate = (
+              totals["tests"] >= 33
+              and totals["failures"] == 0
+              and totals["errors"] == 0
+              and totals["skipped"] == 0
+          )
+
+          status = "PASS" if quality_gate else "FAIL"
+
+          report = f"""## HealthAssist AI Regression Results
+
+          | Metric | Result |
+          |---|---:|
+          | Total tests | {totals["tests"]} |
+          | Passed | {passed} |
+          | Failures | {totals["failures"]} |
+          | Errors | {totals["errors"]} |
+          | Skipped | {totals["skipped"]} |
+          | Quality gate | {status} |
+          """
+
+          report = "\\n".join(
+              line.strip() for line in report.splitlines()
+          )
+
+          pathlib.Path("target/ci-reports").mkdir(
+              parents=True, exist_ok=True
+          )
+
+          pathlib.Path(
+              "target/ci-reports/regression-summary.md"
+          ).write_text(report)
+
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+              f.write(report + "\\n")
+
+          print(report)
+
+          if not quality_gate:
+              raise SystemExit("Regression quality gate failed")
+          PY
+
+      - name: Upload regression report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: healthassist-regression-report
+          path: target/ci-reports/regression-summary.md
+          retention-days: 14
+          if-no-files-found: error
