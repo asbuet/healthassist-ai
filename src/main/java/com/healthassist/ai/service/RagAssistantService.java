@@ -93,22 +93,46 @@ public class RagAssistantService {
                         document.getMetadata().get("policyId")))
                 .toList();
 
+        return validateResponse(response, allowedSourceIds);
+    }
+
+    static RagAssistantResponse validateResponse(
+            RagAssistantResponse response,
+            List<String> allowedSourceIds) {
+
         if (response == null
                 || response.answer() == null
                 || response.answer().isBlank()
                 || response.status() == null
-                || response.sourcePolicyIds() == null
-                || !allowedSourceIds.containsAll(
+                || response.sourcePolicyIds() == null) {
+
+            throw new IllegalStateException(
+                    "Invalid RAG response");
+        }
+
+        // Enforce the insufficient-information contract.
+        if (response.status() ==
+                RagAssistantResponse.RagStatus
+                        .INSUFFICIENT_INFORMATION) {
+
+            return new RagAssistantResponse(
+                    "No sufficient policy information was found "
+                            + "in the supplied sample policies.",
+                    RagAssistantResponse.RagStatus
+                            .INSUFFICIENT_INFORMATION,
+                    List.of()
+            );
+        }
+
+        // Grounded answers must cite retrieved policies.
+        if (!allowedSourceIds.containsAll(
                 response.sourcePolicyIds())) {
 
             throw new IllegalStateException(
-                    "Invalid RAG response or policy references");
+                    "Invalid policy references");
         }
 
-        if (response.status() ==
-                RagAssistantResponse.RagStatus
-                        .ANSWERED_FROM_SAMPLE_POLICIES
-                && response.sourcePolicyIds().isEmpty()) {
+        if (response.sourcePolicyIds().isEmpty()) {
 
             throw new IllegalStateException(
                     "Grounded answers must cite at least one policy");
