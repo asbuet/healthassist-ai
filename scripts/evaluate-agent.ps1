@@ -1,8 +1,29 @@
+param(
+    [switch]$Ci
+)
+
+$ErrorActionPreference = "Stop"
+
 $apiUrl = "http://127.0.0.1:8080/api/v1/agent/ask"
 
-$secret = Read-Host "Enter HealthAssist development password" -AsSecureString
+if ($Ci) {
 
-$password = [System.Net.NetworkCredential]::new("", $secret).Password
+    $password = $env:MCP_DEV_PASSWORD
+
+    if ([string]::IsNullOrWhiteSpace($password)) {
+        throw "MCP_DEV_PASSWORD is required in CI mode"
+    }
+
+} else {
+
+    $secret = Read-Host `
+        "Enter HealthAssist development password" `
+        -AsSecureString
+
+    $password = [System.Net.NetworkCredential]::new(
+        "", $secret
+    ).Password
+}
 
 $credentials = [Convert]::ToBase64String(
     [Text.Encoding]::UTF8.GetBytes("mcp-dev:$password")
@@ -12,7 +33,8 @@ $apiHeaders = @{
     Authorization = "Basic $credentials"
 }
 
-Remove-Variable secret,password,credentials
+Remove-Variable secret,password,credentials `
+    -ErrorAction SilentlyContinue
 
 $testCases = @(
 
@@ -265,7 +287,7 @@ Write-Host "Pass Rate: $passRate%"
 
 $results | Format-Table -AutoSize
 
-$reportDirectory = Join-Path $PSScriptRoot "..\target\ai-evaluation"
+$reportDirectory = Join-Path $PSScriptRoot "../target/ai-evaluation"
 
 New-Item -ItemType Directory `
     -Force $reportDirectory | Out-Null
