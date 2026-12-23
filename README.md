@@ -1,4 +1,7 @@
 # HealthAssist AI
+[![Java CI](https://github.com/asbuet/healthassist-ai/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/asbuet/healthassist-ai/actions/workflows/ci.yml)
+
+[![Live AI Evaluation](https://github.com/asbuet/healthassist-ai/actions/workflows/ai-evaluation.yml/badge.svg?branch=master)](https://github.com/asbuet/healthassist-ai/actions/workflows/ai-evaluation.yml)
 
 An enterprise-oriented AI health insurance assistant built with
 Java 21, Spring Boot, Spring AI, OpenAI, PostgreSQL and pgvector.
@@ -240,18 +243,56 @@ Evaluation reports are generated under:
 target/ai-evaluation/
 
 ### Automated Test Coverage
-
 | Category | Test Cases |
 |----------|-----------:|
 | Business logic | 16 |
 | Agent routing | 7 |
 | Policy terms validation | 5 |
 | Combined workflow | 5 |
+| RAG response validation | 5 |
 | Live AI evaluation | 10 |
-| Total | 43 |
+| Total | 48 |
 
 Live AI testing involves nondeterministic model behaviour and
 may produce different results across executions.
+
+## Continuous Integration and AI Evaluation
+
+HealthAssist AI uses two independent GitHub Actions workflows.
+
+### Conventional CI
+
+- Automated Java 21 and Maven builds.
+- 38 deterministic regression tests.
+- Automated regression quality gates.
+- Downloadable test summary reports.
+- Protected master branch and pull request validation.
+- No OpenAI credentials required.
+
+### Live AI Evaluation
+
+- Manually triggered GitHub Actions workflow.
+- Protected GitHub environment and manual approval.
+- Environment-scoped OpenAI credentials.
+- Dynamically generated database and MCP credentials.
+- Temporary Docker infrastructure.
+- Automated synthetic policy initialization.
+- 10 live AI evaluation scenarios.
+- AI evaluation quality gate and CSV reports.
+- Automatic infrastructure cleanup.
+
+### AI Reliability Improvement
+
+Automated live evaluation identified a citation contract
+violation for insufficient-information RAG responses.
+
+The issue was resolved using deterministic Java response
+validation and five additional regression tests.
+
+The subsequent live evaluation achieved a 100% pass rate
+across the 10 defined scenarios.
+
+Live AI results may vary across execution runs.
 
 ## Security and Responsible AI
 
@@ -303,4 +344,4 @@ Independent professional development and portfolio project.
 
 ## Version
 
-1.0.0
+1.1.0
