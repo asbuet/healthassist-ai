@@ -1,7 +1,7 @@
 package com.healthassist.ai.controller;
 
 import com.healthassist.ai.dto.AgentResponse;
-import com.healthassist.ai.service.AgentWorkflowService;
+import com.healthassist.ai.service.AgentMetricsService;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -12,12 +12,12 @@ import com.healthassist.ai.dto.PolicyCalculationInput;
 @RequestMapping("/api/v1/agent")
 public class AgentController {
 
-    private final AgentWorkflowService workflowService;
+    private final AgentMetricsService metricsService;
 
     public AgentController(
-            AgentWorkflowService workflowService) {
+            AgentMetricsService metricsService) {
 
-        this.workflowService = workflowService;
+        this.metricsService = metricsService;
     }
 
     @PostMapping("/ask")
@@ -31,8 +31,14 @@ public class AgentController {
                     HttpStatus.BAD_REQUEST,
                     "Question cannot be empty");
         }
+        if (request.question().length() > 2000) {
 
-        return workflowService.askQuestion(
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Question cannot exceed 2000 characters");
+        }
+
+        return metricsService.execute(
                 request.question(),
                 request.calculationInput());
     }

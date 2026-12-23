@@ -54,7 +54,12 @@ public class McpSecurityConfiguration {
     public SecurityFilterChain mcpSecurityFilterChain(
             HttpSecurity http) throws Exception {
 
-        http.securityMatcher("/mcp", "/mcp/**")
+        http.securityMatcher(
+                        "/mcp",
+                        "/mcp/**",
+                        "/actuator",
+                        "/actuator/**",
+                        "/api/**")
 
                 .authorizeHttpRequests(auth -> auth
                         .anyRequest().hasRole("MCP_CLIENT"))
