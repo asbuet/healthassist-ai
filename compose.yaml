@@ -1,0 +1,53 @@
+name: healthassist
+
+services:
+
+  postgres:
+    image: pgvector/pgvector:pg17
+    container_name: healthassist-postgres
+    pull_policy: never
+
+    environment:
+      POSTGRES_DB: healthassist
+      POSTGRES_USER: healthassist
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+
+    ports:
+      - "127.0.0.1:5432:5432"
+
+    volumes:
+      - healthassist-pgdata:/var/lib/postgresql/data
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U healthassist -d healthassist"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  app:
+    image: healthassist-ai:1.0.0
+    container_name: healthassist-app
+
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/healthassist
+
+      OPENAI_API_KEY: ${OPENAI_API_KEY:?Set OPENAI_API_KEY}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      MCP_DEV_PASSWORD: ${MCP_DEV_PASSWORD:?Set MCP_DEV_PASSWORD}
+
+    ports:
+      - "127.0.0.1:8080:8080"
+
+volumes:
+
+  healthassist-pgdata:
+    external: true
