@@ -2,7 +2,7 @@ FROM eclipse-temurin:21-jre
 
 WORKDIR /app
 
-COPY target/healthassist-ai-1.1.0.jar app.jar
+COPY target/healthassist-ai-1.2.0.jar app.jar
 
 USER 10001:10001
 
