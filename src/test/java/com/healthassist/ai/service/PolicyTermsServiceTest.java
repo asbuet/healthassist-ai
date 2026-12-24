@@ -36,7 +36,9 @@ class PolicyTermsServiceTest {
                         + "of $600 per calendar year."
         );
 
-        when(vectorService.searchPolicies(anyString()))
+        when(vectorService.searchPolicies(
+                anyString(),
+                eq("HA-001")))
                 .thenReturn(List.of(document));
 
         Optional<PolicyTerms> result =
@@ -62,7 +64,9 @@ class PolicyTermsServiceTest {
                         + "of $600 per calendar year."
         );
 
-        when(vectorService.searchPolicies(anyString()))
+        when(vectorService.searchPolicies(
+                anyString(),
+                eq("HA-001")))
                 .thenReturn(List.of(document));
 
         assertTrue(policyTermsService
@@ -77,7 +81,9 @@ class PolicyTermsServiceTest {
                 "Physiotherapy coverage details are unavailable."
         );
 
-        when(vectorService.searchPolicies(anyString()))
+        when(vectorService.searchPolicies(
+                anyString(),
+                eq("HA-001")))
                 .thenReturn(List.of(document));
 
         assertTrue(policyTermsService
@@ -94,7 +100,9 @@ class PolicyTermsServiceTest {
                         + "of $600 per calendar year."
         );
 
-        when(vectorService.searchPolicies(anyString()))
+        when(vectorService.searchPolicies(
+                anyString(),
+                eq("HA-001")))
                 .thenReturn(List.of(document));
 
         assertTrue(policyTermsService

@@ -333,6 +333,37 @@ not a production insurance system.
 - Live AI evaluations do not guarantee complete factual accuracy,
   hallucination prevention or prompt injection resistance.
 
+## Advanced Hybrid RAG
+
+HealthAssist AI combines semantic vector retrieval
+with PostgreSQL full-text search.
+
+Key capabilities:
+
+- Configurable Top-K and similarity thresholds.
+- Metadata-based policy filtering.
+- Automatic policy-ID extraction.
+- PostgreSQL full-text search with GIN indexing.
+- Deterministic domain-specific keyword extraction.
+- Reciprocal Rank Fusion (RRF).
+- Document deduplication and deterministic ranking.
+- Hybrid retrieval with grounding eligibility safeguards.
+- Policy-grounded responses and citation validation.
+
+The hybrid RAG workflow requires semantic support
+before admitting documents into the LLM context.
+
+This independent portfolio prototype uses exclusively
+synthetic insurance policies.
+
+## Quality Engineering
+
+- 77 automated Java regression tests.
+- 15 live AI evaluation scenarios.
+- 44 supplementary advanced retrieval evaluation scenarios.
+- GitHub Actions CI and live AI quality gates.
+- Protected branch and pull request workflow.
+- 
 ## Author
 
 Anjan Sen

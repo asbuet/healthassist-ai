@@ -39,7 +39,7 @@ jobs:
       - name: Run regression tests and package
         run: >
           bash ./mvnw -B -ntp
-          "-Dtest=BenefitCalculationServiceTest,AgentWorkflowServiceTest,PolicyTermsServiceTest,PolicyCalculationWorkflowServiceTest,RagAssistantServiceTest"
+          "-Dtest=BenefitCalculationServiceTest,AgentWorkflowServiceTest,PolicyTermsServiceTest,PolicyCalculationWorkflowServiceTest,RagAssistantServiceTest,PolicyVectorServiceTest,PolicyHybridServiceTest,PolicyKeywordExtractorTest,PolicyKeywordServiceTest"
           clean package
       - name: Generate regression test summary
         if: always()
@@ -72,7 +72,7 @@ jobs:
           )
 
           quality_gate = (
-              totals["tests"] >= 38
+              totals["tests"] >= 77
               and totals["failures"] == 0
               and totals["errors"] == 0
               and totals["skipped"] == 0

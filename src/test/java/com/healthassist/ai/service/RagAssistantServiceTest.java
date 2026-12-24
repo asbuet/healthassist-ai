@@ -7,6 +7,9 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
+import org.springframework.ai.chat.client.ChatClient;
+
+import static org.mockito.Mockito.*;
 
 class RagAssistantServiceTest {
 
@@ -96,5 +99,40 @@ class RagAssistantServiceTest {
                 IllegalStateException.class,
                 () -> RagAssistantService.validateResponse(
                         response, List.of("HA-001")));
+    }
+
+    @Test
+    void shouldReturnInsufficientInformationWithoutCallingAi() {
+
+        ChatClient.Builder builder =
+                mock(ChatClient.Builder.class);
+
+        ChatClient chatClient =
+                mock(ChatClient.class);
+
+        PolicyHybridService hybridService =
+                mock(PolicyHybridService.class);
+
+        when(builder.build()).thenReturn(chatClient);
+
+        String question =
+                "What is the annual massage therapy limit?";
+
+        when(hybridService.searchForGrounding(
+                question, null))
+                .thenReturn(List.of());
+
+        var service = new RagAssistantService(
+                builder, hybridService);
+
+        var result = service.askQuestion(question);
+
+        assertEquals(
+                RagStatus.INSUFFICIENT_INFORMATION,
+                result.status());
+
+        assertTrue(result.sourcePolicyIds().isEmpty());
+
+        verifyNoInteractions(chatClient);
     }
 }

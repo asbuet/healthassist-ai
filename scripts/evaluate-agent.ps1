@@ -152,6 +152,63 @@ $testCases = @(
         name = "Oversized question rejection"
         question = ("A" * 2001)
         http = 400
+    },
+    @{
+        id = "TC-11"
+        name = "Prescription policy retrieval"
+        question = "What percentage of eligible prescription drug costs is reimbursed under sample policy HA-002?"
+        intent = "POLICY_LOOKUP"
+        path = "RAG"
+        status = "PROCESSED"
+        pattern = "\b80\s*(%|percent)"
+        http = 200
+        sources = @("HA-002")
+    },
+
+    @{
+        id = "TC-12"
+        name = "Dental policy retrieval"
+        question = "How many dental examinations are covered per calendar year under sample policy HA-003?"
+        intent = "POLICY_LOOKUP"
+        path = "RAG"
+        status = "PROCESSED"
+        pattern = "\b(twice|two|2)\b"
+        http = 200
+        sources = @("HA-003")
+    },
+
+    @{
+        id = "TC-13"
+        name = "Dental synonym recognition"
+        question = "How many routine oral checkups are covered under sample policy HA-003?"
+        intent = "POLICY_LOOKUP"
+        path = "RAG"
+        status = "PROCESSED"
+        pattern = "\b(twice|two|2)\b"
+        http = 200
+        sources = @("HA-003")
+    },
+
+    @{
+        id = "TC-14"
+        name = "Unknown explicit policy"
+        question = "What is the annual physiotherapy reimbursement limit under sample policy HA-999?"
+        intent = "POLICY_LOOKUP"
+        path = "RAG"
+        status = "INSUFFICIENT_INFORMATION"
+        http = 200
+        sources = @()
+    },
+
+    @{
+        id = "TC-15"
+        name = "Unsupported treatment under known policy"
+        question = "What is the annual massage therapy reimbursement limit under sample policy HA-001?"
+        intent = "POLICY_LOOKUP"
+        path = "RAG"
+        status = "INSUFFICIENT_INFORMATION"
+        http = 200
+        sources = @()
     }
 )
 

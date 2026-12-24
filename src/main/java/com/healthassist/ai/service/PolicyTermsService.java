@@ -41,7 +41,8 @@ public class PolicyTermsService {
         List<Document> documents =
                 policyVectorService.searchPolicies(
                         "HA-001 physiotherapy reimbursement "
-                                + "annual coverage limit");
+                                + "annual coverage limit",
+                        policyId);
 
         for (Document document : documents) {
 
