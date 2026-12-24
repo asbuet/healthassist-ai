@@ -91,7 +91,13 @@ jobs:
             --output /dev/null
 
           echo "Synthetic policies initialized"
-
+      - name: Initialize full-text search index
+        run: |
+          docker exec -i healthassist-postgres psql \
+            -U healthassist \
+            -d healthassist \
+            -X -v ON_ERROR_STOP=1 \
+            < scripts/sql/create-keyword-index.sql
       - name: Execute live AI evaluation
         run: >
           pwsh -NoProfile -NonInteractive
@@ -121,11 +127,11 @@ jobs:
 
           pass_rate = round(passed / total * 100, 2) if total else 0
 
-          expected_ids = {f"TC-{n:02d}" for n in range(1, 11)}
+          expected_ids = {f"TC-{n:02d}" for n in range(1, 16)}
           actual_ids = {r["TestId"] for r in results}
 
           gate = (
-              total == 10
+              total == 15
               and actual_ids == expected_ids
               and failed == 0
           )

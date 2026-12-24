@@ -13,21 +13,22 @@ import java.util.stream.Collectors;
 public class RagAssistantService {
 
     private final ChatClient chatClient;
-    private final PolicyVectorService policyVectorService;
+    private final PolicyHybridService policyHybridService;
 
     public RagAssistantService(
             ChatClient.Builder builder,
-            PolicyVectorService policyVectorService) {
+            PolicyHybridService policyHybridService) {
 
         this.chatClient = builder.build();
-        this.policyVectorService = policyVectorService;
+        this.policyHybridService = policyHybridService;
     }
 
     public RagAssistantResponse askQuestion(String question) {
 
         // Stage 1: Retrieve relevant documents
-        List<Document> documents =
-                policyVectorService.searchPolicies(question);
+        List<PolicyHybridService.HybridMatch> documents =
+                policyHybridService.searchForGrounding(
+                        question, null);
 
         if (documents.isEmpty()) {
             return new RagAssistantResponse(
@@ -42,9 +43,9 @@ public class RagAssistantService {
         String context = documents.stream()
                 .map(document ->
                         "Policy ID: "
-                                + document.getMetadata().get("policyId")
+                                + document.policyId()
                                 + "\nContent: "
-                                + document.getText())
+                                + document.content())
                 .collect(Collectors.joining("\n\n"));
 
         // Stage 3: Generate a grounded response
@@ -73,6 +74,16 @@ public class RagAssistantService {
 
                         Do not approve claims or make final
                         eligibility decisions.
+                        A retrieved policy is not necessarily sufficient
+                        evidence to answer the question.
+                        
+                        Do not infer coverage for a treatment merely
+                        because it is semantically related to a covered
+                        treatment.
+                        
+                        If the requested treatment or benefit is not
+                        explicitly supported by the supplied policy
+                        content, return INSUFFICIENT_INFORMATION.
                         """)
                 .user("""
                         QUESTION:
@@ -89,8 +100,8 @@ public class RagAssistantService {
 
         // Stage 4: Validate the returned references
         List<String> allowedSourceIds = documents.stream()
-                .map(document -> String.valueOf(
-                        document.getMetadata().get("policyId")))
+                .map(PolicyHybridService.HybridMatch::policyId)
+                .distinct()
                 .toList();
 
         return validateResponse(response, allowedSourceIds);

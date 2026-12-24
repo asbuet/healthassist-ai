@@ -43,25 +43,38 @@ public class PolicyVectorController {
                     HttpStatus.BAD_REQUEST,
                     "Question cannot be empty");
         }
+        if (request.policyId() != null
+                && !request.policyId().matches("HA-[0-9]{3}")) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid policy ID format");
+        }
 
         return policyVectorService
-                .searchPolicies(request.question())
+                .searchPolicies(
+                        request.question(),
+                        request.policyId()
+                )
                 .stream()
                 .map(document -> new PolicySearchResponse(
                         document.getId(),
                         document.getText(),
-                        document.getMetadata()
+                        document.getMetadata(),
+                        document.getScore()
                 ))
                 .toList();
     }
 
     public record PolicySearchRequest(
-            String question
+            String question,
+            String policyId
     ) {}
 
     public record PolicySearchResponse(
             String id,
             String content,
-            Map<String, Object> metadata
+            Map<String, Object> metadata,
+            Double similarityScore
     ) {}
 }
